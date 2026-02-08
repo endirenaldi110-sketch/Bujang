@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENZY-STORE - Panel Nokos Pterodactyl</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --secondary-dark: #0da271;
+            --accent: #f59e0b;
+            --accent-dark: #d97706;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --gray-light: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.2rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            transition: var(--transition);
+        }
+        
+        .logo:hover {
+            transform: translateY(-2px);
+        }
+        
+        .logo-icon {
+            background: var(--secondary);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.8rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        nav a:before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--secondary);
+            transition: var(--transition);
+        }
+        
+        nav a:hover:before, nav a.active:before {
+            width: 100%;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .cart-icon {
+            position: relative;
+            font-size: 1.4rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .cart-icon:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(239, 68, 68, 0.3);
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(30, 41, 59, 0.85), rgba(30, 41, 59, 0.9)), url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 6rem 0;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(99, 102, 241, 0.3), rgba(16, 185, 129, 0.3));
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, #fff, var(--primary-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            color: #e2e8f0;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        /* Main Content */
+        section {
+            margin-bottom: 4rem;
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+        
+        .section-title i {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--gray);
+            margin-bottom: 2.5rem;
+            max-width: 800px;
+        }
+        
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .product-card {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            border: 1px solid var(--gray-light);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, var(--accent), #f97316);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+            box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);
+        }
+        
+        .product-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.8rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-header:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1%, transparent 1%);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        
+        .product-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .product-price {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .product-price span {
+            font-size: 1rem;
+            color: #cbd5e1;
+        }
+        
+        .product-body {
+            padding: 2rem;
+        }
+        
+        .product-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+        
+        .product-features li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .product-features li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+        }
+        
+        .feature-value {
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            text-decoration: none;
+            font-size: 1rem;
+            box-shadow: 0 6px 15px rgba(99, 102, 241, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn:hover:before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--accent), #f97316);
+            box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3);
+        }
+        
+        .btn-warning:hover {
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+            box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-block {
+            width: 100%;
+        }
+        
+        /* Country Selection */
+        .country-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .country-option {
+            background-color: white;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--radius);
+            padding: 1.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .country-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+        
+        .country-option.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(79, 70, 229, 0.05));
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.1);
+        }
+        
+        .country-flag {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+        
+        .country-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+        
+        .country-price {
+            color: var(--secondary);
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        
+        /* Chat Section */
+        .chat-section {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            height: 650px;
+            flex-direction: column;
+            border: 1px solid var(--gray-light);
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chat-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-info:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+        
+        .close-chat {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .close-chat:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .chat-container {
+            padding: 1.5rem;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .chat-date {
+            text-align: center;
+            margin: 10px 0;
+            color: var(--gray);
+            font-size: 0.9rem;
+            position: relative;
+        }
+        
+        .chat-date:before, .chat-date:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background-color: var(--gray-light);
+        }
+        
+        .chat-date:before {
+            left: 0;
+        }
+        
+        .chat-date:after {
+            right: 0;
+        }
+        
+        .message {
+            max-width: 75%;
+            padding: 15px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            position: relative;
+            animation: messageAppear 0.3s ease;
+        }
+        
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+        
+        .message-other {
+            align-self: flex-start;
+            background-color: white;
+            color: var(--dark);
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--gray-light);
+        }
+        
+        .message-system {
+            align-self: center;
+            background-color: var(--gray-light);
+            color: var(--dark);
+            max-width: 90%;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .message-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .message-user .message-info {
+            opacity: 0.9;
+        }
+        
+        .message-other .message-info {
+            opacity: 0.7;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+        }
+        
+        .order-message {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+            border-left: 4px solid var(--accent);
+        }
+        
+        .chat-input-container {
+            padding: 1.2rem;
+            border-top: 1px solid var(--gray-light);
+            background-color: white;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: #f8fafc;
+        }
+        
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .chat-input button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        .chat-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(99, 102, 241, 0.4);
+        }
+        
+        .open-chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 10px 30px 10px rgba(99, 102, 241, 0.5); }
+            100% { box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4); }
+        }
+        
+        .open-chat-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 15px 35px rgba(99, 102, 241, 0.5);
+        }
+        
+        /* Username Modal */
+        .username-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .username-content {
+            background-color: white;
+            width: 90%;
+            max-width: 450px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: modalAppear 0.4s ease;
+        }
+        
+        @keyframes modalAppear {
+            from { opacity: 0; transform: translateY(-30px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .username-content h3 {
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .username-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        
+        .username-form input {
+            padding: 15px 20px;
+            border: 2px solid var(--gray-light);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .username-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .username-form button {
+            margin-top: 10px;
+        }
+        
+        .username-info {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        /* Cart Modal */
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .cart-content {
+            background-color: white;
+            width: 90%;
+            max-width: 550px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: modalAppear 0.4s ease;
+        }
+        
+        .cart-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .cart-items {
+            padding: 1.5rem;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 0;
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .cart-item-icon {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cart-total {
+            padding: 1.5rem;
+            border-top: 2px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.3rem;
+            background-color: #f8fafc;
+        }
+        
+        .cart-actions {
+            padding: 1.5rem;
+            display: flex;
+            gap: 12px;
+        }
+        
+        /* Orders Section (for owner) */
+        .orders-section {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-top: 3rem;
+            display: none;
+        }
+        
+        .orders-section.active {
+            display: block;
+        }
+        
+        .orders-list {
+            margin-top: 1.5rem;
+        }
+        
+        .order-item {
+            background-color: #f8fafc;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-light);
+            transition: var(--transition);
+        }
+        
+        .order-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .order-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--accent);
+        }
+        
+        .status-processing {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+        
+        .status-completed {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+        
+        .order-details {
+            margin-bottom: 1rem;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Login Modal */
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .login-content {
+            background-color: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: modalAppear 0.4s ease;
+            text-align: center;
+        }
+        
+        .login-content h3 {
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+        
+        .login-message {
+            margin-bottom: 2rem;
+            color: var(--gray);
+        }
+        
+        .google-login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background-color: white;
+            border: 2px solid var(--gray-light);
+            border-radius: 10px;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            color: var(--dark);
+        }
+        
+        .google-login-btn:hover {
+            background-color: #f8fafc;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--dark), #0f172a);
+            color: white;
+            padding: 3rem 0;
+            margin-top: 5rem;
+            border-top: 5px solid var(--primary);
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .footer-logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .footer-tagline {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+        
+        .copyright {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+            
+            .country-options {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1.2rem;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .hero {
+                padding: 4rem 0;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .country-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+            
+            .chat-section {
+                height: 500px;
+            }
+            
+            .open-chat-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .country-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-actions {
+                flex-direction: column;
+            }
+            
+            .chat-input {
+                flex-direction: column;
+            }
+            
+            .chat-input button {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-server"></i>
+                </div>
+                <span>ENZY-STORE</span>
+            </div>
+            <div class="header-actions">
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active">Beranda</a></li>
+                        <li><a href="#produk">Produk</a></li>
+                        <li><a href="#chat">Room Chat</a></li>
+                        <li><a href="#" id="ordersLink" style="display: none;">Orderan</a></li>
+                    </ul>
+                </nav>
+                <div class="user-profile" id="userProfile" style="display: none;">
+                    <div class="user-avatar" id="userAvatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="userDisplayName">User</span>
+                </div>
+                <div class="cart-icon" id="cartIcon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-bolt"></i> Panel Pterodactyl Terbaik
+            </div>
+            <h1>Panel Nokos Pterodactyl Premium</h1>
+            <p>Dapatkan panel nokos Pterodactyl dengan konfigurasi RAM 1GB hingga 10GB. Pilih negara server sesuai kebutuhan Anda dengan harga terjangkau.</p>
+            <a href="#produk" class="btn btn-secondary">Lihat Produk <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Products Section -->
+        <section id="produk">
+            <h2 class="section-title"><i class="fas fa-box-open"></i> Produk Panel Nokos</h2>
+            <p class="section-subtitle">Pilih paket RAM sesuai kebutuhan Anda. Harga: Rp 1.000 per 1GB. Kualitas premium dengan harga terjangkau.</p>
+            
+            <div class="product-grid" id="productGrid">
+                <!-- Products will be generated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Country Selection -->
+        <section id="country">
+            <h2 class="section-title"><i class="fas fa-globe-asia"></i> Pilih Negara Server</h2>
+            <p class="section-subtitle">Untuk layanan nokos, pilih negara server. Indonesia harga Rp 5.000, negara lain Rp 10.000</p>
+            
+            <div class="country-options" id="countryOptions">
+                <!-- Country options will be generated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Orders Section (for owner) -->
+        <section class="orders-section" id="ordersSection">
+            <h2 class="section-title"><i class="fas fa-clipboard-list"></i> Daftar Orderan</h2>
+            <p class="section-subtitle">Kelola orderan dari pelanggan. Update status order dan kirim produk.</p>
+            
+            <div class="orders-list" id="ordersList">
+                <!-- Orders will be loaded from Firebase -->
+                <div style="text-align: center; padding: 3rem; color: var(--gray);">
+                    <i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                    <p>Belum ada orderan</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cart Modal -->
+        <div class="cart-modal" id="cartModal">
+            <div class="cart-content">
+                <div class="cart-header">
+                    <h3><i class="fas fa-shopping-cart"></i> Keranjang Belanja</h3>
+                    <button class="close-chat" id="closeCart">&times;</button>
+                </div>
+                <div class="cart-items" id="cartItems">
+                    <!-- Cart items will be generated by JavaScript -->
+                </div>
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cartTotal">Rp 0</span>
+                </div>
+                <div class="cart-actions">
+                    <button class="btn" id="checkoutBtn">Checkout</button>
+                    <button class="btn btn-warning" id="clearCartBtn">Kosongkan Keranjang</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <section id="chat">
+            <h2 class="section-title"><i class="fas fa-comments"></i> Room Chat</h2>
+            <p class="section-subtitle">Bergabunglah dengan room chat untuk bertanya tentang produk atau berdiskusi dengan pengguna lain</p>
+            
+            <div class="chat-section" id="chatSection">
+                <div class="chat-header">
+                    <h3><i class="fas fa-comments"></i> Room Chat ENZY-STORE</h3>
+                    <div>
+                        <div class="user-info" id="userInfo">
+                            <i class="fas fa-user"></i>
+                            <span id="userName">Guest</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-container" id="chatContainer">
+                    <!-- Messages will be loaded from Firebase -->
+                    <div class="chat-date">Hari Ini</div>
+                    <div class="message message-system">
+                        Selamat datang di Room Chat ENZY-STORE! Silakan set username untuk mulai chat.
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <div class="chat-input">
+                        <input type="text" id="messageInput" placeholder="Ketik pesan Anda...">
+                        <button id="sendMessageBtn"><i class="fas fa-paper-plane"></i> Kirim</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Username Modal -->
+    <div class="username-modal" id="usernameModal">
+        <div class="username-content">
+            <h3>Set Username untuk Chat</h3>
+            <div class="username-form">
+                <input type="text" id="usernameInput" placeholder="Masukkan username Anda" maxlength="20">
+                <button class="btn" id="saveUsernameBtn">Simpan Username</button>
+            </div>
+            <div class="username-info">
+                Username akan disimpan di browser Anda
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal (for owner) -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-content">
+            <h3>Login sebagai Owner</h3>
+            <p class="login-message">Silakan login dengan akun Google untuk mengakses panel owner</p>
+            <button class="google-login-btn" id="googleLoginBtn">
+                <i class="fab fa-google" style="color: #DB4437;"></i>
+                Login dengan Google
+            </button>
+            <p class="username-info" style="margin-top: 20px;">
+                Hanya owner yang bisa mengakses panel orderan
+            </p>
+        </div>
+    </div>
+
+    <!-- Chat Button -->
+    <button class="open-chat-btn" id="openChatBtn">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-logo">ENZY-STORE</div>
+            <p class="footer-tagline">Panel Nokos Pterodactyl Terpercaya • Ram 1GB - 10GB • Harga Terjangkau</p>
+            <p class="copyright">© 2023 ENZY-STORE. Semua hak dilindungi.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase Configuration -->
+    <script>
+        // Firebase configuration dari project Anda
+        const firebaseConfig = {
+            apiKey: "AIzaSyBWh7mc4m-Lg0B5Hx_E6p1QljKM8Fwo2lg",
+            authDomain: "enzy-chat.firebaseapp.com",
+            projectId: "enzy-chat",
+            storageBucket: "enzy-chat.firebasestorage.app",
+            messagingSenderId: "1053081331387",
+            appId: "1:1053081331387:web:ef027c7414e060a566ab9e",
+            databaseURL: "https://enzy-chat-default-rtdb.firebaseio.com/"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const auth = firebase.auth();
+    </script>
+
+    <!-- Main JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Products Data
+            const products = [];
+            for (let i = 1; i <= 10; i++) {
+                products.push({
+                    id: i,
+                    name: `Panel Nokos Pterodactyl`,
+                    ram: `${i} GB`,
+                    price: i * 1000, // Rp 1.000 per GB
+                    description: `Panel nokos dengan RAM ${i}GB untuk performa optimal.`,
+                    popular: i === 5 || i === 10 // Mark some as popular
+                });
+            }
+
+            // Countries Data
+            const countries = [
+                { id: 'id', name: 'Indonesia', flag: '🇮🇩', price: 5000, popular: true },
+                { id: 'sg', name: 'Singapura', flag: '🇸🇬', price: 10000 },
+                { id: 'us', name: 'Amerika Serikat', flag: '🇺🇸', price: 10000 },
+                { id: 'jp', name: 'Jepang', flag: '🇯🇵', price: 10000 },
+                { id: 'nl', name: 'Belanda', flag: '🇳🇱', price: 10000 },
+                { id: 'de', name: 'Jerman', flag: '🇩🇪', price: 10000 }
+            ];
+
+            // Cart State
+            let cart = {
+                items: [],
+                selectedCountry: null,
+                total: 0
+            };
+
+            // Chat State
+            let currentUsername = null;
+            let userId = null;
+            let isSendingMessage = false; // Flag untuk mencegah multiple sends
+            let chatListener = null; // Untuk menyimpan reference listener
+
+            // Owner State
+            let isOwner = false;
+            let ownerEmail = 'owner@enzy.store'; // Ganti dengan email owner sebenarnya
+
+            // DOM Elements
+            const productGrid = document.getElementById('productGrid');
+            const countryOptions = document.getElementById('countryOptions');
+            const cartIcon = document.getElementById('cartIcon');
+            const cartCount = document.getElementById('cartCount');
+            const cartModal = document.getElementById('cartModal');
+            const closeCart = document.getElementById('closeCart');
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            const clearCartBtn = document.getElementById('clearCartBtn');
+            const openChatBtn = document.getElementById('openChatBtn');
+            const chatSection = document.getElementById('chatSection');
+            const chatContainer = document.getElementById('chatContainer');
+            const messageInput = document.getElementById('messageInput');
+            const sendMessageBtn = document.getElementById('sendMessageBtn');
+            const usernameModal = document.getElementById('usernameModal');
+            const usernameInput = document.getElementById('usernameInput');
+            const saveUsernameBtn = document.getElementById('saveUsernameBtn');
+            const userName = document.getElementById('userName');
+            const userInfo = document.getElementById('userInfo');
+            const userProfile = document.getElementById('userProfile');
+            const userDisplayName = document.getElementById('userDisplayName');
+            const userAvatar = document.getElementById('userAvatar');
+            const ordersLink = document.getElementById('ordersLink');
+            const ordersSection = document.getElementById('ordersSection');
+            const ordersList = document.getElementById('ordersList');
+            const loginModal = document.getElementById('loginModal');
+            const googleLoginBtn = document.getElementById('googleLoginBtn');
+
+            // Firebase Refs
+            const messagesRef = database.ref('messages');
+            const ordersRef = database.ref('orders');
+
+            // Initialize user from local storage
+            function initializeUser() {
+                // Generate unique user ID if not exists
+                userId = localStorage.getItem('enzy_userId');
+                if (!userId) {
+                    userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('enzy_userId', userId);
+                }
+                
+                // Load username from local storage
+                currentUsername = localStorage.getItem('enzy_username');
+                if (currentUsername) {
+                    userName.textContent = currentUsername;
+                } else {
+                    // Show username modal if no username set
+                    setTimeout(showUsernameModal, 1000);
+                }
+            }
+
+            // Firebase Auth State Observer
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    // Check if this is the owner
+                    if (user.email === ownerEmail) {
+                        isOwner = true;
+                        showOwnerUI(user);
+                        loadOrders();
+                        showNotification('Login berhasil sebagai owner!', 'success');
+                    } else {
+                        // Regular user logged in (not owner)
+                        showUserUI(user);
+                        showNotification(`Selamat datang ${user.displayName || 'User'}!`, 'success');
+                    }
+                    loginModal.style.display = 'none';
+                } else {
+                    // No user logged in
+                    isOwner = false;
+                    hideOwnerUI();
+                    hideUserUI();
+                }
+            });
+
+            // Show owner UI
+            function showOwnerUI(user) {
+                userProfile.style.display = 'flex';
+                userDisplayName.textContent = 'Owner';
+                userAvatar.innerHTML = '<i class="fas fa-crown"></i>';
+                userAvatar.style.background = 'linear-gradient(135deg, var(--accent), var(--accent-dark))';
+                
+                ordersLink.style.display = 'block';
+                ordersSection.classList.add('active');
+                
+                // Update chat username
+                userName.textContent = 'Owner';
+                currentUsername = 'Owner';
+            }
+
+            // Show regular user UI
+            function showUserUI(user) {
+                userProfile.style.display = 'flex';
+                userDisplayName.textContent = user.displayName || 'User';
+                userAvatar.textContent = user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U';
+                
+                // Update chat username
+                if (!currentUsername || currentUsername === 'Guest') {
+                    userName.textContent = user.displayName || 'User';
+                    currentUsername = user.displayName || 'User';
+                }
+            }
+
+            // Hide user UI
+            function hideUserUI() {
+                userProfile.style.display = 'none';
+            }
+
+            // Hide owner UI
+            function hideOwnerUI() {
+                ordersLink.style.display = 'none';
+                ordersSection.classList.remove('active');
+            }
+
+            // Login with Google
+            function loginWithGoogle() {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.addScope('profile');
+                provider.addScope('email');
+                
+                auth.signInWithPopup(provider)
+                    .catch((error) => {
+                        console.error('Login error:', error);
+                        showNotification('Login gagal: ' + error.message, 'danger');
+                    });
+            }
+
+            // Logout
+            function logout() {
+                auth.signOut()
+                    .then(() => {
+                        showNotification('Logout berhasil', 'info');
+                    })
+                    .catch((error) => {
+                        console.error('Logout error:', error);
+                    });
+            }
+
+            // Username Functions
+            function showUsernameModal() {
+                usernameModal.style.display = 'flex';
+                usernameInput.focus();
+            }
+
+            function saveUsername() {
+                const username = usernameInput.value.trim();
+                
+                if (!username) {
+                    showNotification('Username tidak boleh kosong', 'warning');
+                    return;
+                }
+                
+                if (username.length < 3) {
+                    showNotification('Username minimal 3 karakter', 'warning');
+                    return;
+                }
+                
+                if (username.length > 20) {
+                    showNotification('Username maksimal 20 karakter', 'warning');
+                    return;
+                }
+                
+                // Save to local storage
+                localStorage.setItem('enzy_username', username);
+                currentUsername = username;
+                userName.textContent = username;
+                usernameModal.style.display = 'none';
+                usernameInput.value = '';
+                
+                showNotification(`Username disimpan: ${username}`, 'success');
+            }
+
+            function changeUsername() {
+                const currentName = localStorage.getItem('enzy_username') || 'Guest';
+                const newUsername = prompt('Masukkan username baru:', currentName);
+                
+                if (newUsername && newUsername.trim() && newUsername.trim() !== currentName) {
+                    const trimmedUsername = newUsername.trim();
+                    if (trimmedUsername.length < 3) {
+                        showNotification('Username minimal 3 karakter', 'warning');
+                        return;
+                    }
+                    
+                    if (trimmedUsername.length > 20) {
+                        showNotification('Username maksimal 20 karakter', 'warning');
+                        return;
+                    }
+                    
+                    localStorage.setItem('enzy_username', trimmedUsername);
+                    currentUsername = trimmedUsername;
+                    userName.textContent = trimmedUsername;
+                    showNotification(`Username diubah menjadi: ${trimmedUsername}`, 'success');
+                }
+            }
+
+            // Initialize Products
+            function renderProducts() {
+                productGrid.innerHTML = '';
+                products.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    
+                    let badge = '';
+                    if (product.popular) {
+                        badge = `<div class="product-badge"><i class="fas fa-star"></i> Paling Laris</div>`;
+                    }
+                    
+                    productCard.innerHTML = `
+                        ${badge}
+                        <div class="product-header">
+                            <h3>${product.name}</h3>
+                            <div class="product-price">Rp ${product.price.toLocaleString('id-ID')}</div>
+                        </div>
+                        <div class="product-body">
+                            <ul class="product-features">
+                                <li>
+                                    <div class="feature-label">
+                                        <i class="fas fa-memory" style="color: var(--primary);"></i>
+                                        <span>RAM</span>
+                                    </div>
+                                    <span class="feature-value">${product.ram}</span>
+                                </li>
+                                <li>
+                                    <div class="feature-label">
+                                        <i class="fas fa-tag" style="color: var(--secondary);"></i>
+                                        <span>Harga per GB</span>
+                                    </div>
+                                    <span class="feature-value">Rp 1.000</span>
+                                </li>
+                                <li>
+                                    <div class="feature-label">
+                                        <i class="fas fa-layer-group" style="color: var(--accent);"></i>
+                                        <span>Tipe</span>
+                                    </div>
+                                    <span class="feature-value">Panel Nokos</span>
+                                </li>
+                                <li>
+                                    <div class="feature-label">
+                                        <i class="fas fa-server" style="color: var(--primary-dark);"></i>
+                                        <span>Panel</span>
+                                    </div>
+                                    <span class="feature-value">Pterodactyl</span>
+                                </li>
+                            </ul>
+                            <button class="btn add-to-cart" data-id="${product.id}">
+                                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+                            </button>
+                        </div>
+                    `;
+                    productGrid.appendChild(productCard);
+                });
+
+                // Add event listeners to add-to-cart buttons
+                document.querySelectorAll('.add-to-cart').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const productId = parseInt(this.getAttribute('data-id'));
+                        addToCart(productId);
+                    });
+                });
+            }
+
+            // Initialize Countries
+            function renderCountries() {
+                countryOptions.innerHTML = '';
+                countries.forEach(country => {
+                    const countryOption = document.createElement('div');
+                    countryOption.className = 'country-option';
+                    
+                    let popularBadge = '';
+                    if (country.popular) {
+                        popularBadge = `<div style="font-size: 0.8rem; color: var(--accent); margin-top: 5px;">
+                            <i class="fas fa-bolt"></i> Paling Populer
+                        </div>`;
+                    }
+                    
+                    countryOption.innerHTML = `
+                        <div class="country-flag">${country.flag}</div>
+                        <div class="country-name">${country.name}</div>
+                        <div class="country-price">Rp ${country.price.toLocaleString('id-ID')}</div>
+                        ${popularBadge}
+                    `;
+                    countryOption.addEventListener('click', function() {
+                        selectCountry(country.id);
+                        document.querySelectorAll('.country-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        this.classList.add('selected');
+                    });
+                    countryOptions.appendChild(countryOption);
+                });
+            }
+
+            // Cart Functions
+            function addToCart(productId) {
+                const product = products.find(p => p.id === productId);
+                const existingItem = cart.items.find(item => item.productId === productId);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.items.push({
+                        productId: productId,
+                        name: product.name,
+                        ram: product.ram,
+                        price: product.price,
+                        quantity: 1
+                    });
+                }
+                
+                updateCart();
+                showNotification(`${product.name} ${product.ram} ditambahkan ke keranjang!`, 'success');
+            }
+
+            function selectCountry(countryId) {
+                const country = countries.find(c => c.id === countryId);
+                cart.selectedCountry = country;
+                updateCart();
+            }
+
+            function updateCart() {
+                // Calculate total
+                let total = 0;
+                
+                // Add products total
+                cart.items.forEach(item => {
+                    total += item.price * item.quantity;
+                });
+                
+                // Add country fee if selected
+                if (cart.selectedCountry) {
+                    total += cart.selectedCountry.price;
+                }
+                
+                cart.total = total;
+                
+                // Update cart count
+                const itemCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+                cartCount.textContent = itemCount;
+                
+                // Update cart modal if open
+                renderCartItems();
+            }
+
+            function renderCartItems() {
+                cartItems.innerHTML = '';
+                
+                if (cart.items.length === 0 && !cart.selectedCountry) {
+                    cartItems.innerHTML = `
+                        <div style="text-align: center; padding: 3rem 1rem; color: var(--gray);">
+                            <i class="fas fa-shopping-cart" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                            <p style="font-size: 1.1rem;">Keranjang belanja kosong</p>
+                        </div>`;
+                    cartTotal.textContent = 'Rp 0';
+                    return;
+                }
+                
+                // Render product items
+                cart.items.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'cart-item';
+                    itemElement.innerHTML = `
+                        <div class="cart-item-info">
+                            <div class="cart-item-icon">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <div>
+                                <strong>${item.name} ${item.ram}</strong>
+                                <div style="color: var(--gray); font-size: 0.9rem;">${item.quantity} x Rp ${item.price.toLocaleString('id-ID')}</div>
+                            </div>
+                        </div>
+                        <div>
+                            <strong style="color: var(--primary);">Rp ${(item.price * item.quantity).toLocaleString('id-ID')}</strong>
+                            <button class="remove-item" data-id="${item.productId}" style="margin-left: 15px; color: var(--danger); background: none; border: none; cursor: pointer; font-size: 1.2rem;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    cartItems.appendChild(itemElement);
+                });
+                
+                // Render country selection if exists
+                if (cart.selectedCountry) {
+                    const countryElement = document.createElement('div');
+                    countryElement.className = 'cart-item';
+                    countryElement.innerHTML = `
+                        <div class="cart-item-info">
+                            <div class="cart-item-icon">
+                                <span style="font-size: 1.2rem;">${cart.selectedCountry.flag}</span>
+                            </div>
+                            <div>
+                                <strong>Server ${cart.selectedCountry.name}</strong>
+                                <div style="color: var(--gray); font-size: 0.9rem;">Lokasi Server</div>
+                            </div>
+                        </div>
+                        <div>
+                            <strong style="color: var(--secondary);">Rp ${cart.selectedCountry.price.toLocaleString('id-ID')}</strong>
+                            <button class="remove-country" style="margin-left: 15px; color: var(--danger); background: none; border: none; cursor: pointer; font-size: 1.2rem;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    cartItems.appendChild(countryElement);
+                }
+                
+                // Update total
+                cartTotal.textContent = `Rp ${cart.total.toLocaleString('id-ID')}`;
+                
+                // Add event listeners to remove buttons
+                document.querySelectorAll('.remove-item').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const productId = parseInt(this.getAttribute('data-id'));
+                        removeFromCart(productId);
+                    });
+                });
+                
+                if (cart.selectedCountry) {
+                    document.querySelector('.remove-country').addEventListener('click', function() {
+                        cart.selectedCountry = null;
+                        updateCart();
+                    });
+                }
+            }
+
+            function removeFromCart(productId) {
+                cart.items = cart.items.filter(item => item.productId !== productId);
+                updateCart();
+                showNotification('Produk dihapus dari keranjang', 'info');
+            }
+
+            function clearCart() {
+                cart.items = [];
+                cart.selectedCountry = null;
+                updateCart();
+                showNotification('Keranjang belanja telah dikosongkan', 'info');
+            }
+
+            function checkout() {
+                if (cart.items.length === 0) {
+                    showNotification('Keranjang belanja kosong. Tambahkan produk terlebih dahulu.', 'warning');
+                    return;
+                }
+                
+                if (!cart.selectedCountry) {
+                    showNotification('Silakan pilih negara server terlebih dahulu.', 'warning');
+                    return;
+                }
+                
+                if (!currentUsername || currentUsername === 'Guest') {
+                    showUsernameModal();
+                    showNotification('Silakan set username terlebih dahulu', 'warning');
+                    return;
+                }
+                
+                // Create order object
+                const orderId = 'order_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                const order = {
+                    id: orderId,
+                    userId: userId,
+                    username: currentUsername,
+                    items: cart.items,
+                    country: cart.selectedCountry,
+                    total: cart.total,
+                    status: 'pending',
+                    timestamp: Date.now(),
+                    orderDate: new Date().toLocaleString('id-ID')
+                };
+                
+                // Save order to Firebase
+                ordersRef.child(orderId).set(order)
+                    .then(() => {
+                        // Send order message to chat
+                        sendOrderMessage(order);
+                        
+                        // Clear cart
+                        clearCart();
+                        
+                        // Show success message
+                        showNotification('Order berhasil dibuat! Owner akan menghubungi Anda.', 'success');
+                        
+                        // Show chat if not visible
+                        if (chatSection.style.display !== 'flex') {
+                            chatSection.style.display = 'flex';
+                            openChatBtn.style.display = 'none';
+                            chatSection.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Error saving order:', error);
+                        showNotification('Gagal membuat order: ' + error.message, 'danger');
+                    });
+            }
+
+            // Load orders (for owner)
+            function loadOrders() {
+                ordersRef.orderByChild('timestamp').on('value', (snapshot) => {
+                    ordersList.innerHTML = '';
+                    
+                    const orders = [];
+                    snapshot.forEach((childSnapshot) => {
+                        orders.unshift(childSnapshot.val());
+                    });
+                    
+                    if (orders.length === 0) {
+                        ordersList.innerHTML = `
+                            <div style="text-align: center; padding: 3rem; color: var(--gray);">
+                                <i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                                <p>Belum ada orderan</p>
+                            </div>`;
+                        return;
+                    }
+                    
+                    orders.forEach(order => {
+                        const orderElement = document.createElement('div');
+                        orderElement.className = 'order-item';
+                        orderElement.innerHTML = `
+                            <div class="order-header">
+                                <div>
+                                    <h4>Order #${order.id.substring(0, 8)}</h4>
+                                    <p style="color: var(--gray); font-size: 0.9rem; margin-top: 5px;">
+                                        <i class="far fa-user"></i> ${order.username} • ${order.orderDate}
+                                    </p>
+                                </div>
+                                <div class="order-status status-${order.status}">
+                                    ${order.status === 'pending' ? 'Menunggu' : 
+                                      order.status === 'processing' ? 'Diproses' : 
+                                      'Selesai'}
+                                </div>
+                            </div>
+                            <div class="order-details">
+                                ${order.items.map(item => `
+                                    <p style="margin-bottom: 5px;">
+                                        <strong>${item.name} ${item.ram}</strong> 
+                                        (${item.quantity}x): Rp ${(item.price * item.quantity).toLocaleString('id-ID')}
+                                    </p>
+                                `).join('')}
+                                <p style="margin-top: 10px;">
+                                    <strong>Server:</strong> ${order.country.name} ${order.country.flag}
+                                    (Rp ${order.country.price.toLocaleString('id-ID')})
+                                </p>
+                                <p style="margin-top: 10px; font-size: 1.1rem; color: var(--primary);">
+                                    <strong>Total: Rp ${order.total.toLocaleString('id-ID')}</strong>
+                                </p>
+                            </div>
+                            ${isOwner ? `
+                            <div class="order-actions">
+                                <button class="btn btn-secondary btn-process" data-id="${order.id}" ${order.status !== 'pending' ? 'disabled' : ''}>
+                                    <i class="fas fa-cogs"></i> Proses
+                                </button>
+                                <button class="btn btn-success btn-complete" data-id="${order.id}" ${order.status !== 'processing' ? 'disabled' : ''}>
+                                    <i class="fas fa-check"></i> Selesai
+                                </button>
+                                <button class="btn btn-danger btn-delete" data-id="${order.id}">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                            ` : ''}
+                        `;
+                        ordersList.appendChild(orderElement);
+                    });
+                    
+                    // Add event listeners for order actions
+                    document.querySelectorAll('.btn-process').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const orderId = this.getAttribute('data-id');
+                            updateOrderStatus(orderId, 'processing');
+                        });
+                    });
+                    
+                    document.querySelectorAll('.btn-complete').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const orderId = this.getAttribute('data-id');
+                            updateOrderStatus(orderId, 'completed');
+                        });
+                    });
+                    
+                    document.querySelectorAll('.btn-delete').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const orderId = this.getAttribute('data-id');
+                            deleteOrder(orderId);
+                        });
+                    });
+                });
+            }
+
+            function updateOrderStatus(orderId, status) {
+                ordersRef.child(orderId).update({
+                    status: status,
+                    updatedAt: Date.now()
+                })
+                .then(() => {
+                    showNotification(`Status order diperbarui menjadi: ${status === 'processing' ? 'Diproses' : 'Selesai'}`, 'success');
+                })
+                .catch((error) => {
+                    console.error('Error updating order:', error);
+                    showNotification('Gagal memperbarui status order', 'danger');
+                });
+            }
+
+            function deleteOrder(orderId) {
+                if (confirm('Apakah Anda yakin ingin menghapus order ini?')) {
+                    ordersRef.child(orderId).remove()
+                        .then(() => {
+                            showNotification('Order berhasil dihapus', 'success');
+                        })
+                        .catch((error) => {
+                            console.error('Error deleting order:', error);
+                            showNotification('Gagal menghapus order', 'danger');
+                        });
+                }
+            }
+
+            // Chat Functions (Fixed - prevent duplicate messages)
+            function loadChatMessages() {
+                // Clear existing messages
+                chatContainer.innerHTML = '';
+                
+                // Remove previous listener if exists
+                if (chatListener) {
+                    messagesRef.off('child_added', chatListener);
+                }
+                
+                // Add date separator
+                const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                const dateDiv = document.createElement('div');
+                dateDiv.className = 'chat-date';
+                dateDiv.textContent = today;
+                chatContainer.appendChild(dateDiv);
+                
+                // Load last 50 messages
+                messagesRef.limitToLast(50).once('value', (snapshot) => {
+                    const messages = [];
+                    snapshot.forEach((childSnapshot) => {
+                        messages.push({
+                            id: childSnapshot.key,
+                            ...childSnapshot.val()
+                        });
+                    });
+                    
+                    // Sort by timestamp
+                    messages.sort((a, b) => a.timestamp - b.timestamp);
+                    
+                    // Add messages to chat
+                    messages.forEach((message) => {
+                        addMessageToChat(message);
+                    });
+                    
+                    // Scroll to bottom
+                    setTimeout(() => {
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                    }, 100);
+                });
+                
+                // Listen for new messages only (not all messages)
+                chatListener = (snapshot) => {
+                    const message = snapshot.val();
+                    // Only add if it's a new message (not from initial load)
+                    if (message.timestamp > Date.now() - 1000) {
+                        addMessageToChat(message, snapshot.key);
+                        
+                        // Scroll to bottom
+                        setTimeout(() => {
+                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                        }, 100);
+                    }
+                };
+                
+                messagesRef.limitToLast(1).on('child_added', chatListener);
+            }
+
+            function sendOrderMessage(order) {
+                let message = `🛒 [ORDER BARU] #${order.id.substring(0, 8)}\n`;
+                message += `👤 Dari: ${order.username}\n`;
+                order.items.forEach(item => {
+                    message += `• ${item.name} ${item.ram} (${item.quantity}x): Rp ${(item.price * item.quantity).toLocaleString('id-ID')}\n`;
+                });
+                message += `🌍 Server: ${order.country.name} ${order.country.flag}\n`;
+                message += `💰 Total: Rp ${order.total.toLocaleString('id-ID')}\n`;
+                message += `⏰ ${order.orderDate}\n`;
+                message += `Status: Menunggu diproses`;
+                
+                sendChatMessage(message, true);
+            }
+
+            function sendChatMessage(text, isOrder = false) {
+                if (isSendingMessage) {
+                    showNotification('Tunggu sebentar, pesan sedang dikirim...', 'warning');
+                    return;
+                }
+                
+                if (!currentUsername || currentUsername === 'Guest') {
+                    showUsernameModal();
+                    showNotification('Silakan set username terlebih dahulu', 'warning');
+                    return;
+                }
+                
+                if (!text.trim()) {
+                    return;
+                }
+                
+                // Set sending flag
+                isSendingMessage = true;
+                
+                const message = {
+                    text: text.trim(),
+                    userId: userId,
+                    username: currentUsername,
+                    timestamp: Date.now(),
+                    isOrder: isOrder
+                };
+                
+                // Push message to Firebase
+                messagesRef.push(message)
+                    .then(() => {
+                        // Message sent successfully
+                        messageInput.value = '';
+                        isSendingMessage = false; // Reset flag
+                    })
+                    .catch((error) => {
+                        console.error('Error sending message:', error);
+                        showNotification('Gagal mengirim pesan: ' + error.message, 'danger');
+                        isSendingMessage = false; // Reset flag even on error
+                    });
+            }
+
+            function addMessageToChat(messageData, messageId) {
+                const messageElement = document.createElement('div');
+                
+                // Check if message is from current user
+                const isCurrentUser = messageData.userId === userId;
+                
+                if (messageData.isOrder) {
+                    messageElement.className = `message order-message`;
+                } else if (isCurrentUser) {
+                    messageElement.className = `message message-user`;
+                } else {
+                    messageElement.className = `message message-other`;
+                }
+                
+                // Format timestamp
+                const date = new Date(messageData.timestamp);
+                const timeString = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                
+                messageElement.innerHTML = `
+                    ${messageData.text}
+                    <div class="message-info">
+                        <span class="message-sender">${messageData.username || 'Anonymous'}</span>
+                        <span class="message-time">${timeString}</span>
+                    </div>
+                `;
+                
+                chatContainer.appendChild(messageElement);
+            }
+
+            function showNotification(message, type = 'success') {
+                // Create notification element
+                const notification = document.createElement('div');
+                
+                let bgColor = 'var(--success)';
+                if (type === 'warning') bgColor = 'var(--warning)';
+                if (type === 'danger') bgColor = 'var(--danger)';
+                if (type === 'info') bgColor = 'var(--primary)';
+                
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background-color: ${bgColor};
+                    color: white;
+                    padding: 15px 25px;
+                    border-radius: 10px;
+                    box-shadow: var(--shadow);
+                    z-index: 1000;
+                    animation: slideIn 0.3s ease;
+                    max-width: 350px;
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    font-weight: 500;
+                `;
+                
+                let icon = 'check-circle';
+                if (type === 'warning') icon = 'exclamation-triangle';
+                if (type === 'danger') icon = 'times-circle';
+                if (type === 'info') icon = 'info-circle';
+                
+                notification.innerHTML = `
+                    <i class="fas fa-${icon}" style="font-size: 1.2rem;"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            document.body.removeChild(notification);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+
+            // Add CSS animations for notifications
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Event Listeners
+            cartIcon.addEventListener('click', () => {
+                cartModal.style.display = 'flex';
+            });
+
+            closeCart.addEventListener('click', () => {
+                cartModal.style.display = 'none';
+            });
+
+            cartModal.addEventListener('click', (e) => {
+                if (e.target === cartModal) {
+                    cartModal.style.display = 'none';
+                }
+            });
+
+            checkoutBtn.addEventListener('click', checkout);
+            clearCartBtn.addEventListener('click', clearCart);
+
+            openChatBtn.addEventListener('click', () => {
+                chatSection.style.display = 'flex';
+                openChatBtn.style.display = 'none';
+                chatSection.scrollIntoView({ behavior: 'smooth' });
+                
+                // Load messages if not already loaded
+                loadChatMessages();
+            });
+
+            // Close chat when clicking outside (for mobile)
+            chatSection.addEventListener('click', (e) => {
+                if (e.target === chatSection) {
+                    chatSection.style.display = 'none';
+                    openChatBtn.style.display = 'flex';
+                }
+            });
+
+            sendMessageBtn.addEventListener('click', () => {
+                sendChatMessage(messageInput.value);
+            });
+            
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendChatMessage(messageInput.value);
+                }
+            });
+
+            saveUsernameBtn.addEventListener('click', saveUsername);
+            
+            usernameInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    saveUsername();
+                }
+            });
+
+            usernameModal.addEventListener('click', (e) => {
+                if (e.target === usernameModal) {
+                    // Don't close if no username set
+                    if (!currentUsername) {
+                        showNotification('Silakan set username terlebih dahulu', 'warning');
+                        return;
+                    }
+                    usernameModal.style.display = 'none';
+                }
+            });
+
+            // Change username when clicking user info
+            userInfo.addEventListener('click', changeUsername);
+
+            // User profile click (logout)
+            userProfile.addEventListener('click', () => {
+                if (isOwner) {
+                    if (confirm('Apakah Anda yakin ingin logout sebagai owner?')) {
+                        logout();
+                    }
+                } else if (auth.currentUser) {
+                    if (confirm('Apakah Anda yakin ingin logout?')) {
+                        logout();
+                    }
+                } else {
+                    loginModal.style.display = 'flex';
+                }
+            });
+
+            // Orders link click
+            ordersLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (!isOwner) {
+                    loginModal.style.display = 'flex';
+                } else {
+                    ordersSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            // Google login button
+            googleLoginBtn.addEventListener('click', loginWithGoogle);
+
+            // Initialize
+            initializeUser();
+            renderProducts();
+            renderCountries();
+            updateCart();
+            
+            // Load initial messages
+            loadChatMessages();
+        });
+    </script>
+</body>
+</html>
